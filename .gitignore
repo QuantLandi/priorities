@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+
+# Testing
+.pytest_cache/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Generated output
+output/
+
+# Personal data (backed up encrypted to Google Drive)
+life_priorities.md
+life_priorities.xlsx
+reviews/
+assets/
+*.enc
+
+# Temp exploration files
+_*.py
+_*.txt
+
+# Auto-generated docs
+docs/
+README.pdf

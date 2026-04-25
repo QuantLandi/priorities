@@ -1,0 +1,26 @@
+[project]
+name = "life-priorities"
+version = "0.1.0"
+description = "Visual dashboard for identifying and prioritizing life goals across time horizons."
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit>=1.30",
+    "openpyxl>=3.1",
+    "plotly>=5.18",
+    "pypandoc>=1.16.2",
+    "pdoc>=16.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
