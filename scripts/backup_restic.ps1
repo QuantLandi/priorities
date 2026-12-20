@@ -1,4 +1,5 @@
-# Encrypted restic backup of Documents, Pictures, and Desktop.
+# Encrypted restic backup of Documents, Pictures, Desktop, and Downloads.
+# iCloud Photos is excluded: that library already lives in iCloud.
 # Target "swiss" writes to Infomaniak Swiss Backup over the S3-compatible API.
 # Target "ssd" writes to a restic repository on the external SSD, once that target is enabled.
 #
@@ -103,7 +104,9 @@ function Write-Status([string]$Name, [string]$State, [string]$Message) {
         message = $Message
     }
     $status | Add-Member -NotePropertyName $Name -NotePropertyValue $entry -Force
-    $status | ConvertTo-Json -Depth 5 | Set-Content -Path $path -Encoding UTF8
+    $json = $status | ConvertTo-Json -Depth 5
+    $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($path, $json, $utf8NoBom)
 }
 
 function Get-CredentialSecret([string]$TargetName) {
@@ -133,7 +136,8 @@ try {
 $sources = @(
     (Join-Path $env:USERPROFILE "Documents"),
     (Join-Path $env:USERPROFILE "Pictures"),
-    (Join-Path $env:USERPROFILE "Desktop")
+    (Join-Path $env:USERPROFILE "Desktop"),
+    (Join-Path $env:USERPROFILE "Downloads")
 ) | Where-Object { Test-Path $_ }
 
 $exclude = @(
@@ -141,8 +145,8 @@ $exclude = @(
     "--exclude", "__pycache__",
     "--exclude", ".pytest_cache",
     "--exclude", ".ruff_cache",
-    "--exclude", "Downloads",
-    "--exclude", "kDrive"
+    "--exclude", "kDrive",
+    "--exclude", "iCloud Photos"
 )
 
 if ($Target -eq "ssd") {

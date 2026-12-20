@@ -146,12 +146,14 @@ priorities/
 ├── models.py               # Data models (Domain, ActionItem)
 ├── storage.py              # JSON persistence for action items
 ├── completion_log.py       # Append-only completion history
-├── backup.py               # Encrypted backup/restore for personal data
 ├── run.bat                 # Windows launcher (wrapper → scripts/launch.ps1)
 ├── run.vbs                 # Windows launcher (hidden window, same as run.bat)
 ├── scripts/
 │   ├── launch.ps1          # Start Streamlit + open Edge app window
 │   ├── create_shortcut.ps1 # Create Desktop shortcut to run.vbs
+│   ├── backup_restic.ps1   # Encrypted restic backup
+│   ├── restore_test.ps1    # Restore test from the latest restic snapshot
+│   ├── check_backup_status.ps1
 │   ├── run.bat             # Same launchers, runnable from scripts/
 │   └── run.vbs
 ├── pages/
@@ -184,6 +186,15 @@ priorities/
 
 ```bash
 uv run pytest tests/ -v
+```
+
+## Backup
+
+Personal files are backed up with restic. The script encrypts locally and reads credentials from Windows Credential Manager.
+
+```powershell
+powershell -File scripts/backup_restic.ps1 -Target swiss
+powershell -File scripts/restore_test.ps1
 ```
 
 ## API reference

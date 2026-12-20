@@ -158,7 +158,7 @@ with st.sidebar:
     status_path = PROJECT_ROOT / "vault" / "_data" / "backup_status.json"
     if status_path.exists():
         import json
-        status = json.loads(status_path.read_text(encoding="utf-8"))
+        status = json.loads(status_path.read_text(encoding="utf-8-sig"))
         swiss = status.get("swiss") or {}
         st.caption(f"Swiss Backup: {swiss.get('state', 'unknown')}")
     else:
