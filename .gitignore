@@ -22,17 +22,15 @@ output/
 # Personal data. vault/ is its own Git repo and must stay out of the public repo.
 vault/
 scripts/backup_config.local.json
+scripts/compass.ico
 life_priorities.md
 life_priorities.xlsx
 reviews/
-assets/
 notes/
 _private/
 .env
 *.env
 rclone.conf
-second-brain-and-backups-plan.md
-life-priorities-always-on-subplan.md
 
 # Temp exploration files
 _*.py
