@@ -9,10 +9,8 @@ description: When and how to restart the Streamlit app after code changes
 Changes to **Python source files** are NOT auto-reloaded by Streamlit in this project.
 Always terminate and restart the server after editing any `.py` file, including:
 
-- `src/app.py` — global styling, sidebar, routing
-- `src/pages/dashboard.py` — action items, tabs, overdue detection
-- `src/pages/habit_tracker.py` — habit tracker page
-- `src/pages/domain_detail.py` — domain detail page
+- `src/app.py` — global styling, sidebar, dashboard entry
+- `src/dashboard.py` — action items, horizon accordion, overdue detection
 - `src/models.py` — data models
 - `src/storage.py` — JSON persistence
 - `src/completion_log.py` — completion logging

@@ -1,4 +1,4 @@
-"""Dashboard page — action-item display and accomplishments.
+"""Dashboard UI — action-item display and accomplishments.
 
 Shows time-horizon tabs for viewing action items and today's accomplishments.
 """
@@ -359,7 +359,7 @@ def render_horizon_accordion(domains: list[Domain]) -> None:
 
 # ── Main render ────────────────────────────────────────────────────
 def render() -> None:
-    """Render the full dashboard page."""
+    """Render the full dashboard."""
     domains = load_priorities()
 
     st.markdown(

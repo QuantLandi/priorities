@@ -1,7 +1,7 @@
 # 🧭 Life Priorities Dashboard
 
 A personal Streamlit dashboard for managing life priorities across time
-horizons, tracking habits, and visualising domain importance.
+horizons and visualising domain importance.
 
 ## Quick start
 
@@ -21,9 +21,7 @@ Personal notes and data live in `vault/`, a local Git repo that this public repo
 
 ---
 
-## Pages
-
-### 🗺️ Dashboard
+## Dashboard
 
 The main page, composed of three sections:
 
@@ -66,42 +64,10 @@ A chronological list of all tasks completed today, pulled from
 
 ---
 
-### 📊 Habit Tracker
-
-Two sections for analysing completion patterns:
-
-#### Frequency by Week
-
-A grouped **bar chart** showing how many times each task was completed
-per ISO week.  Bars are coloured by domain.  Useful for spotting habit
-consistency or drop-offs.
-
-#### Completion Log
-
-A scrollable list of **all completions ever recorded**, newest first.
-Each entry shows date/time, task name, and domain badge.
-
----
-
-### 🔍 Domain Detail
-
-A deep dive into a single life domain, selected via dropdown:
-
-- A styled **domain card** with:
-  - Domain rank and name.
-  - Structural role label.
-  - Full description paragraph.
-  - Collapsible **key bullet points** (from Excel).
-  - Collapsible **why it matters** section.
-- **Action items** for that domain, grouped by time horizon.
-
----
-
 ## Sidebar
 
+- **🔄 Refresh** button — reruns the dashboard.
 - **🚀 Open in Cursor** button — launches the project folder in Cursor.
-- **Navigation radio** — switch between Dashboard, Habit Tracker, and
-  Domain Detail.
 - **Domain legend** — colour-coded list of all 7 life domains.
 
 ---
@@ -142,15 +108,12 @@ and `completed_at` timestamp.
 ```
 priorities/
 ├── src/
-│   ├── app.py              # Entry point — page config, global CSS, sidebar, routing
+│   ├── app.py              # Entry point — page config, global CSS, sidebar
+│   ├── dashboard.py        # Action items, horizon accordion, accomplishments
 │   ├── config.py           # Paths, constants, colour palettes, Excel loading
 │   ├── models.py           # Data models (Domain, ActionItem)
 │   ├── storage.py          # JSON persistence for action items
-│   ├── completion_log.py   # Append-only completion history
-│   └── pages/
-│       ├── dashboard.py    # Main dashboard page
-│       ├── habit_tracker.py
-│       └── domain_detail.py
+│   └── completion_log.py   # Append-only completion history
 ├── run.bat                 # Windows launcher (wrapper → scripts/launch.ps1)
 ├── run.vbs                 # Windows launcher (hidden window, same as run.bat)
 ├── scripts/

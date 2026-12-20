@@ -177,6 +177,6 @@ with st.sidebar:
             unsafe_allow_html=True,
         )
 
-# ── Page routing ───────────────────────────────────────────────────
-from pages.dashboard import render
+# ── Dashboard ──────────────────────────────────────────────────────
+from dashboard import render
 render()

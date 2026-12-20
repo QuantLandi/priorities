@@ -2,7 +2,7 @@
 
 Each time a user checks off an action item, a CompletionEntry is
 appended to completions.json.  This creates a permanent, append-only
-history that powers the Habit Tracker visualisations.
+history of completed tasks.
 """
 
 from __future__ import annotations
