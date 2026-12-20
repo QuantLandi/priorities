@@ -153,9 +153,7 @@ priorities/
 │   ├── create_shortcut.ps1 # Create Desktop shortcut to run.vbs
 │   ├── backup_restic.ps1   # Encrypted restic backup
 │   ├── restore_test.ps1    # Restore test from the latest restic snapshot
-│   ├── check_backup_status.ps1
-│   ├── run.bat             # Same launchers, runnable from scripts/
-│   └── run.vbs
+│   └── check_backup_status.ps1
 ├── pages/
 │   ├── dashboard.py        # Main dashboard page
 │   ├── habit_tracker.py    # Habit tracker page
@@ -172,7 +170,6 @@ priorities/
 │   ├── test_storage.py     # Action item persistence tests
 │   ├── test_completion_log.py  # Completion log tests
 │   └── test_config.py      # Config and Excel loading tests
-└── output/                 # Legacy location, no longer used by the app
 ```
 
 ## Port assignments
@@ -213,4 +210,4 @@ uv run pdoc models config storage completion_log -o docs
 
 Managed by [uv](https://docs.astral.sh/uv/) via `pyproject.toml`.
 
-Key packages: `streamlit`, `plotly`, `openpyxl`, `pypandoc`.
+Key packages: `streamlit`, `plotly`, `openpyxl`, `pdoc`.
