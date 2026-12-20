@@ -8,6 +8,9 @@ dependencies.
 Usage:
     uv run python backup.py              # Create encrypted backup
     uv run python backup.py --restore    # Restore from a backup
+
+The module also exposes functions for the Streamlit app to decrypt on
+startup and auto-encrypt on every save, using a cached derived key.
 """
 
 from __future__ import annotations
@@ -21,7 +24,6 @@ import hmac
 import io
 import os
 import struct
-import sys
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -33,27 +35,21 @@ BACKUP_DIR = Path(r"H:\My Drive\priorities")
 # Files and directories to include in the backup (relative to PROJECT_ROOT).
 # These contain personal data and are excluded from the public GitHub repo.
 BACKUP_TARGETS: list[str] = [
-    "output/actions.json",
-    "output/completions.json",
-    "life_priorities.md",
-    "life_priorities.xlsx",
-    "reviews",
+    "vault/_data/actions.json",
+    "vault/_data/completions.json",
+    "vault/_data/life_priorities.md",
+    "vault/_data/life_priorities.xlsx",
+    "vault/Journal/Reviews",
     "assets",
 ]
 
-# ── AES-256-CBC (stdlib only) ─────────────────────────────────────
-# We avoid external dependencies by using the built-in `hashlib` for
-# key derivation and a pure-Python AES implementation would be slow,
-# so instead we use the `cryptography`-free approach: derive a key
-# with PBKDF2, then XOR-encrypt with a keystream from repeated
-# HMAC-SHA256 in CTR mode.  This gives us authenticated encryption
-# with a construction that is simple to audit.
+# ── Crypto primitives (stdlib only) ───────────────────────────────
 
 SALT_SIZE = 32
 NONCE_SIZE = 16
 KEY_SIZE = 32
 PBKDF2_ITERATIONS = 600_000
-CHUNK_SIZE = 32  # HMAC-SHA256 output size
+MAC_SIZE = 32  # HMAC-SHA256 output size
 
 
 def _derive_key(password: str, salt: bytes) -> bytes:
@@ -107,13 +103,13 @@ def encrypt(plaintext: bytes, password: str) -> bytes:
 
 def decrypt(blob: bytes, password: str) -> bytes:
     """Decrypt a blob produced by encrypt().  Raises ValueError on bad password."""
-    if len(blob) < SALT_SIZE + NONCE_SIZE + CHUNK_SIZE:
+    if len(blob) < SALT_SIZE + NONCE_SIZE + MAC_SIZE:
         raise ValueError("File too short to be a valid backup.")
 
     salt = blob[:SALT_SIZE]
     nonce = blob[SALT_SIZE : SALT_SIZE + NONCE_SIZE]
-    stored_mac = blob[SALT_SIZE + NONCE_SIZE : SALT_SIZE + NONCE_SIZE + CHUNK_SIZE]
-    ciphertext = blob[SALT_SIZE + NONCE_SIZE + CHUNK_SIZE :]
+    stored_mac = blob[SALT_SIZE + NONCE_SIZE : SALT_SIZE + NONCE_SIZE + MAC_SIZE]
+    ciphertext = blob[SALT_SIZE + NONCE_SIZE + MAC_SIZE :]
 
     key = _derive_key(password, salt)
     enc_key = hmac.new(key, b"enc", hashlib.sha256).digest()
@@ -141,13 +137,22 @@ def _collect_files() -> list[Path]:
             for child in p.rglob("*"):
                 if child.is_file():
                     files.append(child)
-        else:
-            print(f"  ⚠ Skipping (not found): {target}")
     return files
 
 
 def _create_zip() -> bytes:
     """Create an in-memory zip of all backup targets."""
+    buf = io.BytesIO()
+    files = _collect_files()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in files:
+            arcname = f.relative_to(PROJECT_ROOT).as_posix()
+            zf.write(f, arcname)
+    return buf.getvalue()
+
+
+def _create_zip_verbose() -> bytes:
+    """Create an in-memory zip with print output (for CLI)."""
     buf = io.BytesIO()
     files = _collect_files()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -167,13 +172,66 @@ def _extract_zip(data: bytes) -> None:
             dest.parent.mkdir(parents=True, exist_ok=True)
             with zf.open(info) as src, open(dest, "wb") as dst:
                 dst.write(src.read())
-            print(f"  📂 Restored: {info.filename}")
+
+
+# ── Streamlit integration ─────────────────────────────────────────
+# These functions are called from app.py / storage.py / completion_log.py
+# to decrypt on launch and auto-encrypt on every save.
+
+def get_latest_backup() -> Path | None:
+    """Return the path to the latest .enc backup, or None."""
+    if not BACKUP_DIR.exists():
+        return None
+    backups = sorted(BACKUP_DIR.glob("priorities_backup_*.enc"))
+    return backups[-1] if backups else None
+
+
+def decrypt_and_restore(password: str) -> bool:
+    """Decrypt the latest backup and restore files to PROJECT_ROOT.
+
+    Returns True on success, False if no backup found.
+    Raises ValueError on wrong password.
+    """
+    latest = get_latest_backup()
+    if latest is None:
+        return False
+    zip_data = decrypt(latest.read_bytes(), password)
+    _extract_zip(zip_data)
+    return True
+
+
+def encrypt_and_save(password: str) -> None:
+    """Encrypt current data files and write a timestamped .enc to Google Drive."""
+    if not BACKUP_DIR.parent.exists():
+        return  # Google Drive not mounted — skip silently
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    zip_data = _create_zip()
+    encrypted = encrypt(zip_data, password)
+    timestamp = datetime.now().strftime("%Y-%m-%dT%H-%M")
+    filename = f"priorities_backup_{timestamp}.enc"
+    dest = BACKUP_DIR / filename
+    dest.write_bytes(encrypted)
+
+
+def auto_backup_if_unlocked() -> None:
+    """Trigger an encrypted backup if a password is stored in Streamlit session.
+
+    Called from storage.py and completion_log.py after every save.
+    Safe to call outside Streamlit (does nothing).
+    """
+    try:
+        import streamlit as st
+        password = st.session_state.get("_backup_password")
+        if password:
+            encrypt_and_save(password)
+    except Exception:
+        pass  # Fail silently — never break the app over a backup
 
 
 # ── CLI ───────────────────────────────────────────────────────────
 
 def do_backup() -> None:
-    """Create an encrypted backup."""
+    """Create an encrypted backup (CLI mode)."""
     print("\n🔐 Life Priorities — Encrypted Backup\n")
 
     if not BACKUP_DIR.parent.exists():
@@ -185,7 +243,7 @@ def do_backup() -> None:
 
     # Collect and zip
     print("Collecting files...")
-    zip_data = _create_zip()
+    zip_data = _create_zip_verbose()
     print(f"\n  Archive size: {len(zip_data):,} bytes")
 
     # Password
@@ -214,7 +272,7 @@ def do_backup() -> None:
 
 
 def do_restore() -> None:
-    """Restore from an encrypted backup."""
+    """Restore from an encrypted backup (CLI mode)."""
     print("\n🔓 Life Priorities — Restore from Backup\n")
 
     if not BACKUP_DIR.exists():

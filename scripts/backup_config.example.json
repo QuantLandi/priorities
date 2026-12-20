@@ -1,0 +1,15 @@
+{
+  "swiss": {
+    "endpoint": "https://s3.swiss-backup02.infomaniak.com",
+    "bucket": "priorities",
+    "access_key_target": "priorities/swiss-backup/access-key",
+    "secret_key_target": "priorities/swiss-backup/secret-key",
+    "password_target": "priorities/restic/swiss-password"
+  },
+  "ssd": {
+    "enabled": false,
+    "volume_label": "BACKUP-SSD",
+    "repository": "restic-repo",
+    "password_target": "priorities/restic/ssd-password"
+  }
+}

@@ -15,10 +15,12 @@ from models import Domain
 
 # ── Paths ──────────────────────────────────────────────────────────
 PROJECT_ROOT = Path(__file__).resolve().parent
-INPUT_FILE = PROJECT_ROOT / "life_priorities.xlsx"
-OUTPUT_DIR = PROJECT_ROOT / "output"
-ACTIONS_FILE = OUTPUT_DIR / "actions.json"
-COMPLETIONS_FILE = OUTPUT_DIR / "completions.json"
+VAULT_DIR = PROJECT_ROOT / "vault"
+DATA_DIR = VAULT_DIR / "_data"
+INPUT_FILE = DATA_DIR / "life_priorities.xlsx"
+OUTPUT_DIR = DATA_DIR
+ACTIONS_FILE = DATA_DIR / "actions.json"
+COMPLETIONS_FILE = DATA_DIR / "completions.json"
 
 # ── Time-horizon labels (ordered short → long) ────────────────────
 TIME_HORIZONS: list[str] = [
@@ -34,17 +36,17 @@ TIME_HORIZONS: list[str] = [
     "This Year",
     "Next 3 Years",
     "Next 10 Years",
+    "Someday",
 ]
 
 # ── Domain accent colours (one per domain rank) ───────────────────
 DOMAIN_COLOURS: dict[str, str] = {
-    "Practice":              "#8B5CF6",   # violet
+    "Dzogchen":              "#8B5CF6",   # violet
     "Health":                "#10B981",   # emerald
     "Family":                "#F59E0B",   # amber
     "Assets":                "#3B82F6",   # blue
-    "Learning":              "#EC4899",   # pink
     "Job":                   "#F97316",   # orange
-    "Relationship":          "#EF4444",   # rose
+    "Relationships":         "#EF4444",   # rose
 }
 
 # ── Display-name overrides (Excel short name → app label) ─────────
@@ -52,7 +54,8 @@ _NAME_MAP: dict[str, str] = {
     "Mental & physical health": "Health",
     "Family & home":            "Family",
     "Personal capital base":    "Assets",
-    "Romantic relationship":    "Relationship",
+    "Learning":                 "Assets",    # merged into Assets
+    "Romantic relationship":    "Relationships",
 }
 
 # ── Horizon emoji mapping ─────────────────────────────────────────
@@ -69,6 +72,7 @@ HORIZON_ICONS: dict[str, str] = {
     "This Year":      "🌟",
     "Next 3 Years":   "🎯",
     "Next 10 Years":  "🔭",
+    "Someday":        "💭",
 }
 
 
@@ -86,15 +90,21 @@ def load_priorities(path: Path = INPUT_FILE) -> list[Domain]:
     ws = wb.active
 
     domains: list[Domain] = []
+    seen_names: set[str] = set()
     for row in ws.iter_rows(min_row=2, values_only=True):
         # Skip empty / header-like rows
         if row[0] is None or not isinstance(row[0], int):
             continue
         raw_name = str(row[1]).split("(")[0].strip()
+        name = _NAME_MAP.get(raw_name, raw_name)
+        # Skip domains that were merged into another (e.g. Learning → Assets)
+        if name in seen_names:
+            continue
+        seen_names.add(name)
         domains.append(
             Domain(
                 rank=int(row[0]),
-                name=_NAME_MAP.get(raw_name, raw_name),
+                name=name,
                 bullets=str(row[2]),
                 description=str(row[3]),
                 why=str(row[4]),
@@ -136,6 +146,7 @@ def compute_deadline_date(horizon: str, ref: date | None = None) -> str:
     - This Year → Dec 31 of current year
     - Next 3 Years → Dec 31, ref.year + 3
     - Next 10 Years → Dec 31, ref.year + 10
+    - Someday → no deadline (empty string)
 
     Args:
         horizon: Time-horizon label from TIME_HORIZONS.
@@ -172,6 +183,8 @@ def compute_deadline_date(horizon: str, ref: date | None = None) -> str:
         return date(ref.year + 3, 12, 31).isoformat()
     if horizon == "Next 10 Years":
         return date(ref.year + 10, 12, 31).isoformat()
+    if horizon == "Someday":
+        return ""
     return ""
 
 

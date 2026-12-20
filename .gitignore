@@ -18,7 +18,9 @@ Thumbs.db
 # Generated output
 output/
 
-# Personal data (backed up encrypted to Google Drive)
+# Personal data. vault/ is its own Git repo and must stay out of the public repo.
+vault/
+scripts/backup_config.local.json
 life_priorities.md
 life_priorities.xlsx
 reviews/

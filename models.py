@@ -41,7 +41,10 @@ class ActionItem:
         text: Description of the action.
         horizon: Which time horizon this belongs to.
         done: Whether the item has been completed.
-        recurring: Whether this item resets daily.
+        recurring: Whether this item recurs.
+        recurrence_interval: Recurrence schedule string.  ``"daily"``
+            resets every day (default).  ``"weekly:N"`` resets once per
+            week, where *N* is the ISO weekday (0 = Monday … 6 = Sunday).
         created_at: ISO-format creation timestamp.
         horizon_set_at: ISO timestamp of when the item was last moved
             to its current horizon (used for overdue detection).
@@ -50,6 +53,8 @@ class ActionItem:
         deadline_date: Date string (YYYY-MM-DD) concrete deadline for
             short-horizon tasks.  When set, the display horizon is
             computed dynamically from ``deadline_date − today``.
+        project: Optional relative path of a note under ``01-Projects/``.
+            Absent from older JSON files.
     """
 
     id: str
@@ -58,7 +63,9 @@ class ActionItem:
     horizon: str
     done: bool = False
     recurring: bool = False
+    recurrence_interval: str = "daily"
     created_at: str = field(default_factory=lambda: datetime.now().isoformat())
     horizon_set_at: str = ""
     skipped_date: str = ""
     deadline_date: str = ""
+    project: str = ""

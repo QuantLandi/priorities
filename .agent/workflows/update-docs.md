@@ -31,6 +31,6 @@ $env:PYTHONPATH = "c:\Users\alexa\Documents\priorities"; uv run pdoc models conf
 
 ## When NOT to trigger this workflow
 
-- Data-only changes (`output/actions.json`, `output/completions.json`)
+- Data-only changes (`vault/_data/actions.json`, `vault/_data/completions.json`)
 - CSS/styling tweaks that don't change functionality
 - Adding/editing/moving tasks (user data, not code)

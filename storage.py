@@ -1,7 +1,7 @@
 """Lightweight JSON persistence for action items.
 
 Stores and retrieves user-created action items from a JSON file
-in the output/ directory.  No database required for a personal tool.
+in the vault data directory.  No database required for a personal tool.
 """
 
 from __future__ import annotations
@@ -27,7 +27,11 @@ def load_actions(path: Path = ACTIONS_FILE) -> list[ActionItem]:
         return []
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    return [ActionItem(**item) for item in data]
+    items = []
+    for item in data:
+        item.setdefault("project", "")
+        items.append(ActionItem(**item))
+    return items
 
 
 def save_actions(items: list[ActionItem], path: Path = ACTIONS_FILE) -> None:

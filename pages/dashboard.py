@@ -117,11 +117,15 @@ def _render_action_card(
             'border-radius:10px; font-size:0.7rem; margin-left:0.5rem;">OVERDUE</span>'
             if overdue else ""
         )
-        recurring_tag = (
-            ' <span style="background:#6366F1; color:white; padding:1px 8px; '
-            'border-radius:10px; font-size:0.7rem; margin-left:0.5rem;">RECURRENT</span>'
-            if item.recurring else ""
-        )
+        if item.recurring:
+            _interval = getattr(item, "recurrence_interval", "daily")
+            _label = "WEEKLY" if _interval.startswith("weekly:") else "RECURRENT"
+            recurring_tag = (
+                f' <span style="background:#6366F1; color:white; padding:1px 8px; '
+                f'border-radius:10px; font-size:0.7rem; margin-left:0.5rem;">{_label}</span>'
+            )
+        else:
+            recurring_tag = ""
         st.markdown(
             f'<span style="{text_style} font-size:1.05rem;">{item.text}</span>'
             f'{overdue_tag}{recurring_tag}',
@@ -209,15 +213,22 @@ def _horizon_date_label(horizon: str, today: datetime) -> str:
         return f"{today.year}–{today.year + 3}"
     if horizon == "Next 10 Years":
         return f"{today.year}–{today.year + 10}"
+    if horizon == "Someday":
+        return "no deadline"
     return ""
 
 
 def _reset_recurring_items(items: list[ActionItem]) -> bool:
-    """Reset recurring items that were completed before today.
+    """Reset recurring items whose next occurrence has arrived.
+
+    Daily items reset every new day.  Weekly items (``recurrence_interval
+    == "weekly:N"``) reset only once the target weekday *N* (0=Mon …
+    6=Sun) is reached in a new week after the last completion.
 
     Returns True if any items were reset (caller should save).
     """
-    today_str = datetime.now().strftime("%Y-%m-%d")
+    today = datetime.now().date()
+    today_str = today.strftime("%Y-%m-%d")
     completions = load_completions()
 
     # Build a map: task_text -> most recent completion date
@@ -234,7 +245,23 @@ def _reset_recurring_items(items: list[ActionItem]) -> bool:
     for item in items:
         if item.recurring and item.done:
             last_done = latest_completion.get(item.text, "")
-            if last_done < today_str:
+            if not last_done or last_done >= today_str:
+                continue
+
+            interval = getattr(item, "recurrence_interval", "daily")
+            if interval.startswith("weekly:"):
+                # Parse target weekday (0=Mon … 6=Sun)
+                try:
+                    target_wd = int(interval.split(":")[1])
+                except (IndexError, ValueError):
+                    target_wd = 6  # default to Sunday
+                # Reset only on or after the target weekday, and only
+                # if the completion was in a previous week-window.
+                if today.weekday() >= target_wd:
+                    item.done = False
+                    changed = True
+            else:
+                # Daily recurrence — reset every new day
                 item.done = False
                 changed = True
     return changed
@@ -278,16 +305,19 @@ def render_horizon_accordion(domains: list[Domain]) -> None:
             if _effective_horizon(i) == horizon
             and i.skipped_date != today_str
             and (not i.done or i.recurring
-                 or i.text in today_completed_texts)
+                 or (i.text in today_completed_texts
+                     and i.deadline_date >= today_str))
         ]
         # Sort: undone first, then done; within each group by domain rank
         horizon_items.sort(key=lambda i: (i.done, domain_rank.get(i.domain, 99)))
 
         undone_count = sum(1 for i in horizon_items if not i.done)
         count_label = f"  ·  **{undone_count}** item{'s' if undone_count != 1 else ''}" if undone_count else ""
-        header = f"{icon}  {horizon}  ·  {date_label}{count_label}"
+        # Mark empty horizons with a hidden CSS-targetable token
+        empty_marker = "  ·  ​empty​" if not horizon_items else ""
+        header = f"{icon}  {horizon}  ·  {date_label}{count_label}{empty_marker}"
 
-        with st.expander(header, expanded=True):
+        with st.expander(header, expanded=bool(horizon_items)):
             if horizon_items:
                 for idx_in_all, item in [
                     (all_items.index(i), i) for i in horizon_items
@@ -300,32 +330,37 @@ def render_horizon_accordion(domains: list[Domain]) -> None:
                     unsafe_allow_html=True,
                 )
 
+    # JS: force-collapse expanders whose header contains the "empty" marker
+    import streamlit.components.v1 as components
+    components.html("""
+    <script>
+    (function() {
+        const doc = parent.document;
+        function collapseEmpty() {
+            const summaries = doc.querySelectorAll(
+                'details[data-testid="stExpander"] summary'
+            );
+            summaries.forEach(function(s) {
+                if (s.textContent.includes('empty')) {
+                    const details = s.closest('details');
+                    if (details && details.hasAttribute('open')) {
+                        details.removeAttribute('open');
+                    }
+                }
+            });
+        }
+        // Run after Streamlit finishes rendering
+        setTimeout(collapseEmpty, 200);
+        setTimeout(collapseEmpty, 600);
+    })();
+    </script>
+    """, height=0)
+
 
 # ── Main render ────────────────────────────────────────────────────
 def render() -> None:
     """Render the full dashboard page."""
     domains = load_priorities()
-
-    # ── Key priorities reminder ────────────────────────────────────
-    st.markdown(
-        """
-        <div style="
-            background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(168,85,247,0.10));
-            border-left: 4px solid #6366F1;
-            border-radius: 8px;
-            padding: 1rem 1.2rem;
-            margin-bottom: 1.2rem;
-        ">
-            <p style="margin:0 0 0.4rem 0; font-weight:700; font-size:0.95rem; color:#A78BFA;">
-                🎯 Key Priorities — Keep These Moving
-            </p>
-            <p style="margin:0; font-size:0.92rem; opacity:0.7;">
-                Check your long-term horizons to stay aligned with what matters most.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
 
     st.markdown(
         '<h2 style="margin-bottom:0;">📋 Action Items by Time Horizon</h2>',

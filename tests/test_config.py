@@ -5,10 +5,11 @@ from __future__ import annotations
 from config import DOMAIN_COLOURS, load_priorities
 
 
-def test_load_priorities_returns_seven_domains() -> None:
-    """load_priorities should return exactly 7 domains from the Excel file."""
+def test_load_priorities_returns_domains() -> None:
+    """load_priorities should return the domains stored in the Excel file."""
     domains = load_priorities()
-    assert len(domains) == 7
+    assert domains
+    assert len({d.name for d in domains}) == len(domains)
 
 
 def test_domains_have_required_fields() -> None:

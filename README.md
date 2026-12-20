@@ -11,7 +11,13 @@ uv run streamlit run app.py --server.port 8501
 
 Open **http://localhost:8501** in your browser.
 
-A desktop shortcut (`Life Priorities.lnk`) is also available.
+On Windows, double-click **`run.bat`** or **`run.vbs`** at the repo root (they call `scripts/launch.ps1`). A desktop shortcut (`Life Priorities.lnk`) can be recreated with:
+
+```powershell
+powershell -File scripts/create_shortcut.ps1
+```
+
+Personal notes and data live in `vault/`, a local Git repo that this public repository ignores.
 
 ---
 
@@ -93,8 +99,7 @@ A deep dive into a single life domain, selected via dropdown:
 
 ## Sidebar
 
-- **🚀 Open in Antigravity** button — launches the project folder in
-  the Antigravity editor.
+- **🚀 Open in Cursor** button — launches the project folder in Cursor.
 - **Navigation radio** — switch between Dashboard, Habit Tracker, and
   Domain Detail.
 - **Domain legend** — colour-coded list of all 7 life domains.
@@ -105,12 +110,12 @@ A deep dive into a single life domain, selected via dropdown:
 
 ### Domains
 
-Loaded from `life_priorities.xlsx` at startup.  Each domain has a rank,
+Loaded from `vault/_data/life_priorities.xlsx` at startup.  Each domain has a rank,
 name, description, bullet points, why-it-matters text, and structural
 role.  Domain names are mapped from Excel short names to display names
 via `_NAME_MAP` in `config.py`.
 
-### Action items (`output/actions.json`)
+### Action items (`vault/_data/actions.json`)
 
 Each item has:
 
@@ -125,7 +130,7 @@ Each item has:
 | `created_at` | string | ISO creation timestamp |
 | `horizon_set_at` | string | ISO timestamp of last horizon assignment |
 
-### Completion log (`output/completions.json`)
+### Completion log (`vault/_data/completions.json`)
 
 Append-only history.  Each entry records: `id`, `task_text`, `domain`,
 and `completed_at` timestamp.
@@ -141,21 +146,31 @@ priorities/
 ├── models.py               # Data models (Domain, ActionItem)
 ├── storage.py              # JSON persistence for action items
 ├── completion_log.py       # Append-only completion history
-├── seed_actions.py         # One-time script to populate initial tasks
-├── run.bat                 # Windows launch script
+├── backup.py               # Encrypted backup/restore for personal data
+├── run.bat                 # Windows launcher (wrapper → scripts/launch.ps1)
+├── run.vbs                 # Windows launcher (hidden window, same as run.bat)
+├── scripts/
+│   ├── launch.ps1          # Start Streamlit + open Edge app window
+│   ├── create_shortcut.ps1 # Create Desktop shortcut to run.vbs
+│   ├── run.bat             # Same launchers, runnable from scripts/
+│   └── run.vbs
 ├── pages/
 │   ├── dashboard.py        # Main dashboard page
 │   ├── habit_tracker.py    # Habit tracker page
 │   └── domain_detail.py    # Domain deep-dive page
-├── output/
-│   ├── actions.json        # Task data (gitignored)
-│   └── completions.json    # Completion log (gitignored)
+├── docs/                   # Auto-generated API docs (gitignored)
+├── vault/                  # Personal vault (own Git repo, gitignored here)
+│   └── _data/
+│       ├── actions.json        # Task data
+│       ├── completions.json    # Completion log
+│       ├── life_priorities.xlsx
+│       └── life_priorities.md
 ├── tests/
 │   ├── conftest.py         # Pytest path setup
 │   ├── test_storage.py     # Action item persistence tests
 │   ├── test_completion_log.py  # Completion log tests
 │   └── test_config.py      # Config and Excel loading tests
-└── life_priorities.xlsx    # Source data for domain definitions
+└── output/                 # Legacy location, no longer used by the app
 ```
 
 ## Port assignments

@@ -21,8 +21,8 @@ Always terminate and restart the server after editing any `.py` file, including:
 ## When a restart is NOT required
 
 Changes to **data files** only (no Python code changed):
-- `output/actions.json` — adding/editing/moving tasks
-- `output/completions.json` — completion log entries
+- `vault/_data/actions.json` — adding/editing/moving tasks
+- `vault/_data/completions.json` — completion log entries
 
 These take effect on the next browser refresh (Streamlit re-reads JSON on each run).
 

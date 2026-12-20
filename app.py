@@ -137,6 +137,7 @@ components.html("""
 </script>
 """, height=0)
 
+
 # ── Sidebar ────────────────────────────────────────────────────────
 from config import DOMAIN_COLOURS, PROJECT_ROOT, load_priorities  # noqa: E402
 
@@ -145,23 +146,24 @@ domains = load_priorities()
 with st.sidebar:
     if st.button("🔄 Refresh", use_container_width=True):
         st.rerun()
-    if st.button("🚀 Open in Antigravity", use_container_width=True):
+    if st.button("🚀 Open in Cursor", use_container_width=True):
         import subprocess
-        subprocess.Popen(f'antigravity "{PROJECT_ROOT}"', shell=True)
+        subprocess.Popen(f'cursor "{PROJECT_ROOT}"', shell=True)
 
     st.markdown("# 🧭 Life Priorities")
     st.markdown("Navigate your domains and actions across time horizons.")
     st.markdown("---")
 
-    page = st.radio(
-        "View",
-        ["🗺️ Dashboard", "📊 Habit Tracker", "🔍 Domain Detail"],
-        label_visibility="collapsed",
-    )
-
-    st.markdown("---")
-
     # Domain legend
+    status_path = PROJECT_ROOT / "vault" / "_data" / "backup_status.json"
+    if status_path.exists():
+        import json
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+        swiss = status.get("swiss") or {}
+        st.caption(f"Swiss Backup: {swiss.get('state', 'unknown')}")
+    else:
+        st.caption("Swiss Backup: no status yet")
+
     st.markdown("### Domains")
     for d in domains:
         colour = DOMAIN_COLOURS.get(d.name, "#6B7280")
@@ -176,12 +178,5 @@ with st.sidebar:
         )
 
 # ── Page routing ───────────────────────────────────────────────────
-if page == "🗺️ Dashboard":
-    from pages.dashboard import render
-    render()
-elif page == "📊 Habit Tracker":
-    from pages.habit_tracker import render
-    render()
-else:
-    from pages.domain_detail import render
-    render()
+from pages.dashboard import render
+render()
