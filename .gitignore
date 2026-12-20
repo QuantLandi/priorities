@@ -21,6 +21,7 @@ output/
 
 # Personal data. vault/ is its own Git repo and must stay out of the public repo.
 vault/
+second-brain/
 scripts/backup_config.local.json
 scripts/compass.ico
 life_priorities.md
