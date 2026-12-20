@@ -6,7 +6,7 @@ horizons, tracking habits, and visualising domain importance.
 ## Quick start
 
 ```bash
-uv run streamlit run app.py --server.port 8501
+uv run streamlit run src/app.py --server.port 8501
 ```
 
 Open **http://localhost:8501** in your browser.
@@ -113,7 +113,7 @@ A deep dive into a single life domain, selected via dropdown:
 Loaded from `vault/_data/life_priorities.xlsx` at startup.  Each domain has a rank,
 name, description, bullet points, why-it-matters text, and structural
 role.  Domain names are mapped from Excel short names to display names
-via `_NAME_MAP` in `config.py`.
+via `_NAME_MAP` in `src/config.py`.
 
 ### Action items (`vault/_data/actions.json`)
 
@@ -141,11 +141,16 @@ and `completed_at` timestamp.
 
 ```
 priorities/
-├── app.py                  # Entry point — page config, global CSS, sidebar, routing
-├── config.py               # Paths, constants, colour palettes, Excel loading
-├── models.py               # Data models (Domain, ActionItem)
-├── storage.py              # JSON persistence for action items
-├── completion_log.py       # Append-only completion history
+├── src/
+│   ├── app.py              # Entry point — page config, global CSS, sidebar, routing
+│   ├── config.py           # Paths, constants, colour palettes, Excel loading
+│   ├── models.py           # Data models (Domain, ActionItem)
+│   ├── storage.py          # JSON persistence for action items
+│   ├── completion_log.py   # Append-only completion history
+│   └── pages/
+│       ├── dashboard.py    # Main dashboard page
+│       ├── habit_tracker.py
+│       └── domain_detail.py
 ├── run.bat                 # Windows launcher (wrapper → scripts/launch.ps1)
 ├── run.vbs                 # Windows launcher (hidden window, same as run.bat)
 ├── scripts/
@@ -154,10 +159,6 @@ priorities/
 │   ├── backup_restic.ps1   # Encrypted restic backup
 │   ├── restore_test.ps1    # Restore test from the latest restic snapshot
 │   └── check_backup_status.ps1
-├── pages/
-│   ├── dashboard.py        # Main dashboard page
-│   ├── habit_tracker.py    # Habit tracker page
-│   └── domain_detail.py    # Domain deep-dive page
 ├── docs/                   # Auto-generated API docs (gitignored)
 ├── vault/                  # Personal vault (own Git repo, gitignored here)
 │   └── _data/
@@ -203,7 +204,7 @@ browse the full API.
 To regenerate after code changes:
 
 ```bash
-uv run pdoc models config storage completion_log -o docs
+$env:PYTHONPATH = "src"; uv run pdoc models config storage completion_log -o docs
 ```
 
 ## Dependencies

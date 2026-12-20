@@ -1,6 +1,6 @@
 """Life Priorities Dashboard — entry point.
 
-Launch with:  uv run streamlit run app.py
+Launch with:  uv run streamlit run src/app.py
 """
 
 from __future__ import annotations

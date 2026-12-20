@@ -14,7 +14,7 @@ import openpyxl
 from models import Domain
 
 # ── Paths ──────────────────────────────────────────────────────────
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 VAULT_DIR = PROJECT_ROOT / "vault"
 DATA_DIR = VAULT_DIR / "_data"
 INPUT_FILE = DATA_DIR / "life_priorities.xlsx"

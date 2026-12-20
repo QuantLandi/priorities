@@ -50,7 +50,7 @@ function Test-PortListening([int]$Port) {
 $Port = 8501
 if (-not (Test-PortListening $Port)) {
     Start-Process -FilePath $UvExe `
-        -ArgumentList @("run", "streamlit", "run", "app.py", "--server.port", "$Port") `
+        -ArgumentList @("run", "streamlit", "run", "src/app.py", "--server.port", "$Port") `
         -WorkingDirectory $ProjectDir `
         -WindowStyle Hidden
 }
