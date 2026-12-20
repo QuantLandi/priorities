@@ -121,7 +121,8 @@ priorities/
 │   ├── create_shortcut.ps1 # Create Desktop shortcut to run.vbs
 │   ├── backup_restic.ps1   # Encrypted restic backup
 │   ├── restore_test.ps1    # Restore test from the latest restic snapshot
-│   └── check_backup_status.ps1
+│   ├── check_backup_status.ps1
+│   └── set_backup_credentials.ps1  # Store restic/Swiss Backup secrets
 ├── docs/                   # Auto-generated API docs (gitignored)
 ├── vault/                  # Personal vault (own Git repo, gitignored here)
 │   └── _data/
@@ -133,7 +134,8 @@ priorities/
 │   ├── conftest.py         # Pytest path setup
 │   ├── test_storage.py     # Action item persistence tests
 │   ├── test_completion_log.py  # Completion log tests
-│   └── test_config.py      # Config and Excel loading tests
+│   ├── test_config.py      # Config and Excel loading tests
+│   └── test_horizon_cascade.py  # Deadline and display-horizon tests
 ```
 
 ## Port assignments
@@ -153,6 +155,14 @@ uv run pytest tests/ -v
 
 Personal files are backed up with restic. The script encrypts locally and reads credentials from Windows Credential Manager.
 
+Store the restic password and Swiss Backup keys first:
+
+```powershell
+powershell -File scripts/set_backup_credentials.ps1
+```
+
+Then copy `scripts/backup_config.example.json` to `scripts/backup_config.local.json` and set the endpoint and bucket.
+
 ```powershell
 powershell -File scripts/backup_restic.ps1 -Target swiss
 powershell -File scripts/restore_test.ps1
@@ -166,12 +176,13 @@ browse the full API.
 
 To regenerate after code changes:
 
-```bash
-$env:PYTHONPATH = "src"; uv run pdoc models config storage completion_log -o docs
+```powershell
+uv sync --group docs
+$env:PYTHONPATH = "src"; uv run --group docs pdoc models config storage completion_log -o docs
 ```
 
 ## Dependencies
 
 Managed by [uv](https://docs.astral.sh/uv/) via `pyproject.toml`.
 
-Key packages: `streamlit`, `plotly`, `openpyxl`, `pdoc`.
+Runtime packages: `streamlit`, `openpyxl`. API docs use `pdoc` from the `docs` dependency group.

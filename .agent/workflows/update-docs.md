@@ -20,7 +20,8 @@ This workflow should be followed whenever code changes affect:
 // turbo
 3. Regenerate the API docs (only if function signatures or docstrings changed):
 ```bash
-$env:PYTHONPATH = "src"; uv run pdoc models config storage completion_log -o docs
+uv sync --group docs
+$env:PYTHONPATH = "src"; uv run --group docs pdoc models config storage completion_log -o docs
 ```
 
 ## When NOT to trigger this workflow

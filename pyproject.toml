@@ -6,14 +6,15 @@ requires-python = ">=3.12"
 dependencies = [
     "streamlit>=1.30",
     "openpyxl>=3.1",
-    "plotly>=5.18",
-    "pdoc>=16.0.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.0",
     "ruff>=0.9",
+]
+docs = [
+    "pdoc>=16.0.0",
 ]
 
 [tool.pytest.ini_options]
