@@ -178,6 +178,11 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "restic init failed with exit code $LASTEXITCODE" }
     }
 
+    # Stale locks stay in the repository after a killed restic process.
+    # backup can still run, but forget needs an exclusive lock and then fails.
+    & $restic unlock
+    if ($LASTEXITCODE -ne 0) { throw "restic unlock failed with exit code $LASTEXITCODE" }
+
     $backupArgs = @("backup") + $sources + $exclude
     if ($LimitUpload) {
         $backupArgs += @("--limit-upload", $LimitUpload)
