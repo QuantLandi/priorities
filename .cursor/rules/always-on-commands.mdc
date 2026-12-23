@@ -1,0 +1,30 @@
+---
+description: Send Life Priorities and money-log changes through the always-on HTTPS command endpoint
+alwaysApply: true
+---
+
+# Always-on commands
+
+The live Life Priorities and accounting copies are on the always-on host. Send structured commands there. Do not open the dashboard in a browser. Do not copy vault contents into this public repository.
+
+Use the helper. It reads the secret from `QL_COMMAND_SECRET`, or from `%USERPROFILE%\.config\ql-apps\command-secret` when that variable is unset, and never prints it:
+
+```text
+uv run python scripts/send_command.py "{\"op\":\"add_task\",\"text\":\"Buy milk\",\"domain\":\"Health\",\"horizon\":\"Today\"}"
+```
+
+Endpoint: `POST https://ov-012766.infomaniak.ch/command`
+
+Operations:
+
+- `add_task`: `text`, `domain`, optional `horizon` (default `Today`), optional `project`
+- `mark_done`: `id` or exact `text`. Use only when Alexandre asks to tick an item
+- `record_expense`: numeric `amount`, `category`, optional `date` (`YYYY-MM-DD`), `type`, `description`
+
+Domains: `Dzogchen`, `Health`, `Family`, `Assets`, `Job`, `Relationships`
+
+Horizons: `Today`, `Tomorrow`, `Next 3 Days`, `This Week`, `Next Week`, `This Month`, `Next Month`, `This Quarter`, `Next Quarter`, `This Year`, `Next 3 Years`, `Next 10 Years`, `Someday`
+
+Expense types: `expense`, `income`, `investment`, `tax`, `debt_repayment`
+
+If neither the environment variable nor the secret file is available, stop and ask Alexandre to provide the secret through the Cloud Agents Secrets tab or the local secret file. Never paste, print, or commit the secret. After a real piece of work, add an open Today item with `add_task`. Do not mark items done unless asked.
