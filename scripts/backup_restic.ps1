@@ -17,6 +17,25 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+$FetchScripts = @(
+    @{ Name = "Uber"; Path = (Join-Path $PSScriptRoot "fetch_uber_receipts.py") },
+    @{ Name = "Amazon"; Path = (Join-Path $PSScriptRoot "fetch_amazon_receipts.py") }
+)
+foreach ($fetch in $FetchScripts) {
+    try {
+        $uv = Get-Command uv -ErrorAction SilentlyContinue
+        if (-not $uv) {
+            throw "uv was not found; skipped $($fetch.Name) receipt capture."
+        }
+        & $uv.Source run python $fetch.Path
+        if ($LASTEXITCODE -ne 0) {
+            throw "$($fetch.Name) receipt capture failed with exit code $LASTEXITCODE"
+        }
+    } catch {
+        Write-Warning $_.Exception.Message
+    }
+}
+
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;

@@ -120,9 +120,12 @@ priorities/
 │   ├── launch.ps1          # Start Streamlit + open Edge app window
 │   ├── create_shortcut.ps1 # Create Desktop shortcut to run.vbs
 │   ├── backup_restic.ps1   # Encrypted restic backup
+│   ├── fetch_uber_receipts.py  # Copy Uber receipt emails into kDrive Capture
+│   ├── fetch_amazon_receipts.py  # Copy Amazon receipt emails into kDrive Capture
 │   ├── restore_test.ps1    # Restore test from the latest restic snapshot
 │   ├── check_backup_status.ps1
-│   └── set_backup_credentials.ps1  # Store restic/Swiss Backup secrets
+│   ├── set_backup_credentials.ps1  # Store restic/Swiss Backup secrets
+│   └── set_uber_imap_credentials.ps1  # Store Infomaniak IMAP device password
 ├── docs/                   # Auto-generated API docs (gitignored)
 ├── vault/                  # Personal vault (own Git repo, gitignored here)
 │   └── _data/
@@ -166,6 +169,25 @@ Then copy `scripts/backup_config.example.json` to `scripts/backup_config.local.j
 ```powershell
 powershell -File scripts/backup_restic.ps1 -Target swiss
 powershell -File scripts/restore_test.ps1
+```
+
+The same Swiss Backup job also runs after each money-log merge in `accounting/`.
+
+## Uber and Amazon receipts
+
+Ride, Uber Eats, and Amazon order, invoice, and refund emails arrive at `a.landi@ik.me`. The daily Swiss Backup also copies new receipt emails into kDrive `Capture/`. Inbox processing then moves those files into the vault inbox.
+
+Store the IMAP device password first:
+
+```powershell
+powershell -File scripts/set_uber_imap_credentials.ps1
+```
+
+Copy receipts on demand:
+
+```powershell
+uv run python scripts/fetch_uber_receipts.py
+uv run python scripts/fetch_amazon_receipts.py
 ```
 
 ## API reference
