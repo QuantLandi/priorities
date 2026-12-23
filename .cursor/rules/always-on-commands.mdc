@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Always-on commands
 
-The live Life Priorities and accounting copies are on the always-on host. Send structured commands there. Do not open the dashboard in a browser. Do not copy vault contents into this public repository.
+The live Life Priorities and accounting copies are on the always-on host. Send structured commands there. Do not open the dashboard in a browser. Do not copy vault contents into this public repository. After the host records a change, pull the vault and accounting Git remotes on the laptop to see it.
 
 Use the helper. It reads the secret from `QL_COMMAND_SECRET`, or from `%USERPROFILE%\.config\ql-apps\command-secret` when that variable is unset, and never prints it:
 
