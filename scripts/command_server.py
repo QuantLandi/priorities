@@ -75,10 +75,41 @@ def new_id() -> str:
     return datetime.now().strftime("%Y%m%d%H%M%S%f")
 
 
+def parse_bool(value: Any, *, field: str, default: bool = False) -> bool:
+    if value is None or value == "":
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value)
+    text = str(value).strip().lower()
+    if text in {"true", "1", "yes"}:
+        return True
+    if text in {"false", "0", "no"}:
+        return False
+    raise ValueError(f"{field} must be true or false")
+
+
+def parse_recurrence_interval(value: Any) -> str:
+    interval = str(value if value is not None else "daily").strip() or "daily"
+    if interval == "daily":
+        return interval
+    if interval.startswith("weekly:"):
+        try:
+            weekday = int(interval.split(":", 1)[1])
+        except (IndexError, ValueError) as exc:
+            raise ValueError("recurrence_interval weekly day must be 0-6") from exc
+        if 0 <= weekday <= 6:
+            return f"weekly:{weekday}"
+    raise ValueError("recurrence_interval must be daily or weekly:0-6")
+
+
 def add_task(payload: dict[str, Any]) -> dict[str, Any]:
     text = str(payload.get("text", "")).strip()
     domain = str(payload.get("domain", "")).strip()
     horizon = str(payload.get("horizon", "Today")).strip() or "Today"
+    recurring = parse_bool(payload.get("recurring"), field="recurring")
+    recurrence_interval = parse_recurrence_interval(payload.get("recurrence_interval", "daily"))
     if not text or not domain:
         raise ValueError("add_task needs text and domain")
     if horizon not in HORIZONS:
@@ -90,8 +121,8 @@ def add_task(payload: dict[str, Any]) -> dict[str, Any]:
         "text": text,
         "horizon": horizon,
         "done": False,
-        "recurring": False,
-        "recurrence_interval": "daily",
+        "recurring": recurring,
+        "recurrence_interval": recurrence_interval,
         "created_at": now,
         "horizon_set_at": now,
         "skipped_date": "",

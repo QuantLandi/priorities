@@ -17,11 +17,11 @@ Endpoint: `POST https://ov-012766.infomaniak.ch/command`
 
 Operations:
 
-- `add_task`: `text`, `domain`, optional `horizon` (default `Today`), optional `project`
+- `add_task`: `text`, `domain`, optional `horizon` (default `Today`), optional `project`, optional `recurring` (default `false`), optional `recurrence_interval` (`daily`, or `weekly:0` to `weekly:6`)
 - `mark_done`: `id` or exact `text`. Use only when Alexandre asks to tick an item
 - `record_expense`: numeric `amount`, `category`, optional `date` (`YYYY-MM-DD`), `type`, `description`
 
-Before sending `add_task`, restate the text, domain, horizon, and project, then wait for Alexandre to confirm. Send the command only after that confirmation.
+Before sending `add_task`, restate the text, domain, horizon, project, and whether it is recurring, then wait for Alexandre to confirm. Send the command only after that confirmation.
 
 Before sending `record_expense`, restate the date, amount, category, type, and description, then wait for Alexandre to confirm. Send the command only after that confirmation. The command set can add an expense. Later edits and removals happen on the always-on host.
 
